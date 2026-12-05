@@ -1,5 +1,5 @@
 # Goal: To scan the Code for SAST and code related issues using Sonar Qube
-name: Socar Scan
+name: Sonar Scan
 
 on:
   push:

@@ -40,7 +40,7 @@ jobs:
 
       # Scan PostgreSQL image
       - name: Scan PostgreSQL Image
-        uses: aquasecurity/trivy-action@0.36.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: postgres:16-alpine
           format: table
@@ -51,7 +51,7 @@ jobs:
 
       # Scan Backend image
       - name: Scan Backend Image
-        uses: aquasecurity/trivy-action@0.36.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: atlas-api:latest
           format: table
@@ -62,7 +62,7 @@ jobs:
 
       # Scan Frontend image
       - name: Scan Frontend Image
-        uses: aquasecurity/trivy-action@0.36.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: atlas-frontend:latest
           format: table
