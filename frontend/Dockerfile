@@ -1,5 +1,8 @@
 FROM nginx:alpine
 
+# Fix OS package CVEs (busybox, openssl, libxml2) from the base image
+RUN apk upgrade --no-cache
+
 # Remove the default Nginx website configuration
 RUN rm /etc/nginx/conf.d/default.conf
 
