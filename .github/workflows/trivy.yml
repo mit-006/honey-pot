@@ -1,0 +1,79 @@
+name: Image Scan
+
+on:
+  push:
+    branches:
+      - test        # tamari test branch nu naam ahiya lakho
+  workflow_dispatch:
+# on:
+#   workflow_call:
+#     secrets:
+#       ROOT_ENV:
+#         required: true
+#       BACKEND_ENV:
+#         required: true
+
+jobs:
+  trivy-scan:
+    name: Build and Scan Docker Images
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      # Create env files from GitHub Secrets (your own variables)
+      - name: Create CI Environment Files
+        env:
+          ROOT_ENV: ${{ secrets.ROOT_ENV }}
+          BACKEND_ENV: ${{ secrets.BACKEND_ENV }}
+        run: |
+          printf '%s\n' "$ROOT_ENV" > .env
+          printf '%s\n' "$BACKEND_ENV" > backend/.env
+
+      # Build backend and frontend images from docker-compose.yml
+      - name: Build Docker Compose Images
+        run: docker compose build
+
+      # Scan PostgreSQL image
+      - name: Scan PostgreSQL Image
+        uses: aquasecurity/trivy-action@0.36.0
+        with:
+          image-ref: postgres:16-alpine
+          format: table
+          exit-code: '1'
+          ignore-unfixed: true
+          vuln-type: os,library
+          severity: CRITICAL,HIGH
+
+      # Scan Backend image
+      - name: Scan Backend Image
+        uses: aquasecurity/trivy-action@0.36.0
+        with:
+          image-ref: atlas-api:latest
+          format: table
+          exit-code: '1'
+          ignore-unfixed: true
+          vuln-type: os,library
+          severity: CRITICAL,HIGH
+
+      # Scan Frontend image
+      - name: Scan Frontend Image
+        uses: aquasecurity/trivy-action@0.36.0
+        with:
+          image-ref: atlas-frontend:latest
+          format: table
+          exit-code: '1'
+          ignore-unfixed: true
+          vuln-type: os,library
+          severity: CRITICAL,HIGH
+
+      # Remove CI containers/volumes and env files
+      - name: Cleanup
+        if: always()
+        run: |
+          docker compose down --volumes --remove-orphans
+          rm -f .env backend/.env
