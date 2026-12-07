@@ -1,0 +1,28 @@
+name: Deploy
+
+on:
+    push:
+        branches:
+            - test
+
+jobs:
+    deploy:
+        runs-on: self-hosted
+        steps:
+            - name: Code Checkoout
+              uses: actions/checkout@v7
+            
+            # Create env files from GitHub Secrets (your own variables)
+            - name: Create CI Environment Files
+              env:
+                ROOT_ENV: ${{ secrets.ROOT_ENV }}
+                BACKEND_ENV: ${{ secrets.BACKEND_ENV }}
+              run: |
+                printf '%s\n' "$ROOT_ENV" > .env
+                printf '%s\n' "$BACKEND_ENV" > backend/.env
+            
+            - name: Run docker container
+              run: docker compose up -d --build --force-recreate
+            
+            - name: Wait for manual check in Chrome
+              run: sleep 600   
