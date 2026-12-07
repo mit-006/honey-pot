@@ -1,17 +1,17 @@
 name: Image Scan
 
-on:
-  push:
-    branches:
-      - test        # tamari test branch nu naam ahiya lakho
-  workflow_dispatch:
 # on:
-#   workflow_call:
-#     secrets:
-#       ROOT_ENV:
-#         required: true
-#       BACKEND_ENV:
-#         required: true
+#   push:
+#     branches:
+#       - test        # tamari test branch nu naam ahiya lakho
+#   workflow_dispatch:
+on:
+  workflow_call:
+    secrets:
+      ROOT_ENV:
+        required: true
+      BACKEND_ENV:
+        required: true
 
 jobs:
   trivy-scan:

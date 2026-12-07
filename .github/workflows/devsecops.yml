@@ -1,0 +1,64 @@
+#complete pipeline from linting to deploy
+
+name: DevSecOps
+
+on:
+    push:
+        branches: 
+            - test
+
+jobs:
+    
+    #checks for secrets leak
+    Secret-scanning:
+        uses: ./.github/workflows/secret_scanning.yml
+        secrets: inherit
+
+    #html-lint
+    Html-lint:
+        needs: Secret-scanning
+        uses: ./.github/workflows/HTMLLint.yml
+        
+    #css-lint    
+    Css-lint:
+        needs: Html-lint
+        uses: ./.github/workflows/stylelinter.yml
+
+
+    #javascript-lint
+    EsLint:
+        needs: Css-lint
+        uses: ./.github/workflows/ESLint.yml
+    
+    
+    
+    #sonar_scan (SAST) 
+    Sonar-scan:
+        needs: EsLint
+        uses: ./.github/workflows/sonar_scanning.yml
+        secrets: inherit
+    
+    #dependency scan
+    Dependenncy-check:
+        needs: Sonar-scan
+        uses: ./.github/workflows/Dependency_Scanning.yml
+        secrets: inherit
+    
+    Build-and-scan:
+        needs: Dependenncy-check
+        uses: ./.github/workflows/trivy.yml
+        secrets: inherit
+    
+    Deploy:
+        needs: Build-and-scan
+        uses: ./.github/workflows/Deploy.yml
+        secrets: inherit
+
+    dast:
+        needs: Deploy
+        uses: ./.github/workflows/dast.yml
+        secrets: inherit
+
+    
+    
+

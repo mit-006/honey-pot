@@ -2,9 +2,7 @@
 name: Sonar Scan
 
 on:
-  push:
-    branches:
-      - test
+    workflow_call:
 
 jobs:
     sast-scan:
