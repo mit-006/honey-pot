@@ -21,4 +21,8 @@ jobs:
             
             - name: Run docker container
               run: docker compose up -d --build --force-recreate
-                  
+            
+            - name: Wait for manual check in Chrome
+              run: sleep 600
+
+

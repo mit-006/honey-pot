@@ -53,7 +53,7 @@ jobs:
 
       # Build backend and frontend images from docker-compose.yml
       - name: Build Docker Compose Images
-        run: docker compose build
+        run: docker compose build --pull --no-cache 
 
       # Scan PostgreSQL image
       - name: Scan PostgreSQL Image
