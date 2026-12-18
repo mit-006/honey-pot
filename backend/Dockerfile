@@ -1,12 +1,15 @@
 # ---- Stage 1: dependencies install ----
 FROM node:22-alpine AS deps
-RUN apk upgrade --no-cache
 WORKDIR /app
 COPY backend/package*.json ./
 RUN npm ci --omit=dev
 
 # ---- Stage 2: final runtime image ----
 FROM node:22-alpine
+
+# patch OS packages (busybox, ssl_client) in the FINAL image
+RUN apk upgrade --no-cache
+
 WORKDIR /app
 ENV NODE_ENV=production
 
