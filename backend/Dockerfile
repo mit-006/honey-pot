@@ -1,5 +1,6 @@
 # ---- Stage 1: dependencies install ----
 FROM node:22-alpine AS deps
+RUN apk upgrade --no-cache
 WORKDIR /app
 COPY backend/package*.json ./
 RUN npm ci --omit=dev
