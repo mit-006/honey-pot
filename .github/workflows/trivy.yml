@@ -3,8 +3,9 @@ name: Image Scan
 # on:
 #   push:
 #     branches:
-#       - test        # tamari test branch nu naam ahiya lakho
+#       - test        
 #   workflow_dispatch:
+
 on:
   workflow_call:
     secrets:
@@ -12,15 +13,31 @@ on:
         required: true
       BACKEND_ENV:
         required: true
+      DOCKERHUB_USERNAME:
+        required: true
+      DOCKERHUB_TOKEN:
+        required: true
+    outputs:
+      image_tag:
+        description: "Short git SHA used to tag the pushed images"
+        value: ${{ jobs.trivy-scan.outputs.image_tag }}
 
 jobs:
   trivy-scan:
-    name: Build and Scan Docker Images
+    name: Build, Scan and Push Docker Images
     runs-on: ubuntu-latest
+    outputs:
+      image_tag: ${{ steps.tag.outputs.tag }}
+    env:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
 
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
+
+      - name: Set image tag
+        id: tag
+        run: echo "tag=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
@@ -71,9 +88,28 @@ jobs:
           vuln-type: os,library
           severity: CRITICAL,HIGH
 
+      # ---- runs only if all scans above passed ----
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Tag and Push Images to Docker Hub
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          for img in atlas-postgres atlas-api atlas-frontend; do
+            docker tag "$img:latest" "$DOCKERHUB_USERNAME/$img:$TAG"
+            docker tag "$img:latest" "$DOCKERHUB_USERNAME/$img:latest"
+            docker push "$DOCKERHUB_USERNAME/$img:$TAG"
+            docker push "$DOCKERHUB_USERNAME/$img:latest"
+          done
+
       # Remove CI containers/volumes and env files
       - name: Cleanup
         if: always()
         run: |
           docker compose down --volumes --remove-orphans
+          docker logout || true
           rm -f .env backend/.env
