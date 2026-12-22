@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend-deployment
+  labels:
+    app: honeypot-fe
+  namespace: honeypot-ns
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: honeypot-fe
+  template:
+    metadata:
+      labels:
+        app: honeypot-fe
+    spec:
+      containers:
+      - name: honeypot-frontend
+        image: mitpathar/atlas-frontend:latest
+        ports:
+        - containerPort: 80
+        resources:
+          requests: # minimum resource requirement
+            cpu: 10m # 0.01 Cores of CPU
+            memory: 64Mi # 67 Mb of RAM
+
+          limits: # maximum resource requirement
+            cpu: 250m # 0.25 Cores of CPU
+            memory: 128Mi

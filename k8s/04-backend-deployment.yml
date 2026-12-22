@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend-deployment
+  namespace: honeypot-ns
+  labels:
+    app: honeypot-be
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: honeypot-be
+  template:
+    metadata:
+      labels:
+        app: honeypot-be
+    spec:
+      containers:
+        - name: atlas-backend
+          image: mitpathar/atlas-api:latest
+          ports:
+            - containerPort: 3000
+          envFrom:
+            - configMapRef:
+                name: honeypot-configmap
+            - secretRef:
+                name: honeypot-secrets
+          env:
+            - name: DATABASE_URL
+              value: postgres://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@atlas-postgres:5432/$(POSTGRES_DB)?sslmode=disable
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
