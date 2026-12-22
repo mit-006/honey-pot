@@ -1,0 +1,15 @@
+kind: Service
+apiVersion: v1
+metadata:
+  name: atlas-postgres
+  namespace: honeypot-ns
+
+spec:
+  clusterIP: None
+  selector:
+    app: honeypot-postgres
+
+  ports:
+    - protocol: TCP
+      port: 5432
+      targetPort: 5432

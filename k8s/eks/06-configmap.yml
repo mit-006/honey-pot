@@ -1,0 +1,37 @@
+kind: ConfigMap
+apiVersion: v1
+metadata:
+  name: honeypot-configmap
+  namespace: honeypot-ns
+
+data:
+  # ---- Honeypot Atlas API (application tier) ----
+  HOST: "0.0.0.0"
+  PORT: "3000"
+
+  DB_POOL_MAX: "10"
+  # "true" runs schema.sql at startup. Set to "false" after the first successful start.
+  AUTO_MIGRATE: "true"
+
+  # "loopback" doesn't work behind a k8s Service; "true" trusts the proxy in front
+  TRUST_PROXY: "true"
+
+  SESSION_TTL_HOURS: "12"
+  # Set to "true" once users reach the site over HTTPS
+  COOKIE_SECURE: "false"
+
+  # ---- Safety: everything is SIMULATED by default ----
+  SIMULATOR_ENABLED: "true"
+  SIMULATOR_INTERVAL_MS: "4000"
+  INGEST_ENABLED: "false"
+  DEMO_MODE: "true"
+
+  # ---- First run seeding ----
+  SEED_ON_EMPTY: "true"
+  SEED_DAYS: "30"
+
+  MAIL_FROM: "atlas@localhost"
+
+  # Postgres settings (used by the postgres pod)
+  POSTGRES_USER: "atlas"
+  POSTGRES_DB: "atlas"
