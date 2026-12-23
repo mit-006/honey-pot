@@ -1,9 +1,12 @@
-[extend]
-useDefault = true
 
+# Skip these two Kubernetes secret files
 prefilter = '''
 attributes["path"] in [
     "k8s/07-secrets.yml",
     "k8s/eks/07-secrets.yml"
 ]
 '''
+
+# Keep Betterleaks default detection rules
+[extend]
+useDefault = true
