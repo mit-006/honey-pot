@@ -62,3 +62,12 @@ jobs:
     
     
 
+
+    #update k8s/eks image tags -> ArgoCD syncs the new images to EKS
+    Update-manifests:
+        needs: Build-and-scan
+        permissions:
+            contents: write
+        uses: ./.github/workflows/update_manifests.yml
+        with:
+            image_tag: ${{ needs.Build-and-scan.outputs.image_tag }}
