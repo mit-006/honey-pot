@@ -92,7 +92,7 @@ function view(d) {
       ["30d", "30d"],
     ],
     d.range,
-  )}<button class="btn p" type="button" data-print>Export report</button></div></div>
+  )}<button class="btn p" type="button" data-print>Download report</button></div></div>
 <div class="g" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))">
 ${card("Events", num(k.events.value), deltaPct(k.events.delta, { upGood: true }), k.events.spark)}
 ${card("Unique attackers", num(k.attackers.value), deltaPct(k.attackers.delta, { upGood: true }), k.attackers.spark)}
