@@ -1,15 +1,12 @@
-kind: Service
 apiVersion: v1
+kind: Service
 metadata:
   name: frontend-service
   namespace: honeypot-ns
 spec:
-  type: NodePort
+  type: ClusterIP
   selector:
     app: honeypot-fe
-
   ports:
-  - protocol: TCP
-    port: 80
-    targetPort: 80
-    nodePort: 30001
+    - port: 80
+      targetPort: 80

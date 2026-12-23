@@ -58,4 +58,4 @@ spec:
         storageClassName: "ebs-gp3"
         resources:
           requests:
-            storage: 512Mi
+            storage: 1Gi
