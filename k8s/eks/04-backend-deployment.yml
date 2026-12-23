@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: atlas-backend
-          image: mitpathar/atlas-api:68e52ba
+          image: mitpathar/atlas-api:ae72491
           ports:
             - containerPort: 3000
           envFrom:
