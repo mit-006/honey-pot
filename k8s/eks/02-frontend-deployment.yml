@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
       - name: honeypot-frontend
-        image: mitpathar/atlas-frontend:latest
+        image: mitpathar/atlas-frontend:68e52ba
         ports:
         - containerPort: 80
         resources:
